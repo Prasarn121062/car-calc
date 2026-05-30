@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Car Calc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1251a3">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Car%20Installment%20Calculator%22%2C%22short_name%22%3A%22Car%20Calc%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23eef2f7%22%2C%22theme_color%22%3A%22%231251a3%22%2C%22start_url%22%3A%22.%22%7D">
+<title>🚗 Car Installment Calculator</title>
+<style>
+:root{
+  --P:#1251a3; --PD:#0d3d7a; --PL:#e8f0fc; --PT:#1251a3;
+  --BG:#eef2f7; --SURF:#fff; --SURF2:#f8fafc;
+  --T1:#1e293b; --T2:#64748b; --T3:#94a3b8;
+  --BD:#e2e8f0; --BD2:#cbd5e1;
+  --GR:#15803d; --GBG:#f0fdf4;
+  --RD:#dc2626; --RBG:#fef2f2;
+  --R:14px; --RS:9px;
+  --SH:0 1px 4px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.05);
+  --SHH:0 4px 16px rgba(0,0,0,.10),0 0 0 1px rgba(0,0,0,.05);
+}
+*,::before,::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{height:100%;background:var(--BG)}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans Lao',system-ui,sans-serif;color:var(--T1);font-size:15px;line-height:1.5;padding-bottom:20px}
+
+/* ── Header ── */
+.hdr{background:linear-gradient(135deg,#1251a3 0%,#1a6fd4 100%);color:#fff;padding:0 16px;padding-top:env(safe-area-inset-top,0);position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(18,81,163,.35)}
+.hdr-in{max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px}
+.hdr-brand{display:flex;align-items:center;gap:9px}
+.hdr-ico{width:36px;height:36px;background:rgba(255,255,255,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.hdr-title{font-size:15px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
+.hdr-sub{font-size:11px;opacity:.7;margin-top:1px;font-weight:400}
+.hdr-right{display:flex;gap:5px;flex-shrink:0}
+.tog{display:flex;background:rgba(255,255,255,.15);border-radius:8px;padding:2px;gap:2px}
+.tog button{padding:4px 9px;border:none;background:transparent;color:rgba(255,255,255,.7);cursor:pointer;font-size:11px;font-weight:700;font-family:inherit;border-radius:6px;transition:all .15s;letter-spacing:.02em}
+.tog button.on{background:#fff;color:var(--P);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+
+/* ── Wrap ── */
+.wrap{max-width:600px;margin:0 auto;padding:12px 12px 0}
+
+/* ── Card ── */
+.card{background:var(--SURF);border-radius:var(--R);overflow:hidden;margin-bottom:10px;box-shadow:var(--SH)}
+.card-hd{padding:14px 16px 0;display:flex;align-items:center;gap:7px}
+.card-hd-ico{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.card-hd-ico.blue{background:var(--PL)}
+.card-hd-txt{font-size:11px;font-weight:800;color:var(--T2);text-transform:uppercase;letter-spacing:.07em}
+.card-bd{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+
+/* ── Form ── */
+label{font-size:12px;color:var(--T2);font-weight:600;display:block;margin-bottom:5px}
+input,select{width:100%;border:1.5px solid var(--BD);border-radius:var(--RS);padding:10px 12px;font-size:15px;color:var(--T1);background:var(--SURF);font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--P);box-shadow:0 0 0 3px rgba(18,81,163,.12)}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:11px;color:var(--T3);margin-top:4px}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+
+/* ── Month btns ── */
+.mo-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+.mo{border:1.5px solid var(--BD);border-radius:var(--RS);background:transparent;padding:8px 2px 6px;cursor:pointer;font-size:12px;font-weight:700;color:var(--T2);text-align:center;line-height:1.3;font-family:inherit;transition:all .15s}
+.mo:hover{border-color:var(--P);color:var(--P);background:var(--PL)}
+.mo.on{background:var(--P);border-color:var(--P);color:#fff;box-shadow:0 2px 6px rgba(18,81,163,.3)}
+.mo span{display:block;font-size:9px;font-weight:400;opacity:.75;margin-top:1px}
+
+/* ── Scenarios ── */
+.sc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sc-card{background:var(--SURF2);border:1.5px solid var(--BD);border-radius:var(--RS);padding:10px 10px 10px}
+.sc-lbl{font-size:10px;font-weight:800;color:var(--P);text-align:center;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}
+.sc-row{display:flex;align-items:center;gap:4px}
+.sc-row input{text-align:center;padding:8px 6px;font-weight:700;font-size:16px;border-color:var(--BD)}
+.sc-pct{font-size:14px;color:var(--T3);flex-shrink:0;font-weight:500}
+
+/* ── Table ── */
+.tbl-wrap{overflow-x:auto;border-radius:10px;border:1.5px solid var(--BD);margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--SURF2)}
+th{font-size:10px;font-weight:800;color:var(--T3);text-transform:uppercase;letter-spacing:.04em;text-align:right;padding:10px 12px 8px;border-bottom:1.5px solid var(--BD)}
+th:first-child{text-align:left;color:var(--T2)}
+td{padding:10px 12px;text-align:right;border-bottom:1px solid #f1f5f9;color:var(--T1);font-size:13px}
+td:first-child{text-align:left;color:var(--T2);font-size:12px;font-weight:500}
+tr.hl{background:var(--PL)}
+tr.hl td{color:var(--PT);font-weight:700;font-size:14px;border-bottom:1px solid #c7d9f5}
+tr.hl td:first-child{color:var(--PT)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover:not(.hl){background:#fafbfc}
+.sv-pos{color:var(--GR);font-weight:700}
+.sv-neg{color:var(--RD)}
+.sv-nil{color:var(--T3)}
+
+/* ── Manage ── */
+.mgr{background:var(--SURF2);border-top:1.5px solid var(--BD);padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.mgr-row{display:flex;gap:6px}
+.mgr-row input{flex:1;min-width:0}
+.add-btn{flex-shrink:0;padding:10px 14px;border:1.5px solid var(--BD);border-radius:var(--RS);background:var(--SURF);cursor:pointer;font-size:13px;font-weight:700;color:var(--P);font-family:inherit;white-space:nowrap;transition:all .15s}
+.add-btn:hover{border-color:var(--P);background:var(--PL)}
+.add-btn:disabled{opacity:.3;cursor:not-allowed;color:var(--T3);border-color:var(--BD)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:3px;font-size:12px;padding:4px 8px 4px 10px;background:var(--SURF);border:1.5px solid var(--BD);border-radius:20px;color:var(--T1);font-weight:500;transition:border-color .15s}
+.tag:hover{border-color:var(--BD2)}
+.tag-x{border:none;background:none;cursor:pointer;color:var(--T3);font-size:15px;line-height:1;padding:0 1px;font-family:inherit;transition:color .12s}
+.tag-x:hover{color:var(--RD)}
+.mgr-toggle{background:none;border:1.5px solid var(--BD);border-radius:var(--RS);padding:7px 12px;cursor:pointer;font-size:12px;font-weight:600;color:var(--T2);font-family:inherit;margin-top:4px;transition:all .15s;display:inline-flex;align-items:center;gap:5px}
+.mgr-toggle:hover{border-color:var(--P);color:var(--P);background:var(--PL)}
+
+/* ── Action bar (inline, not fixed) ── */
+.act-bar{display:flex;gap:8px;margin:12px 12px 0;max-width:600px;margin-left:auto;margin-right:auto;padding:0 12px}
+.btn-copy{flex:1;padding:15px 16px;border:none;border-radius:14px;background:var(--P);color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.01em;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 10px rgba(18,81,163,.35)}
+.btn-copy:hover:not(:disabled){background:var(--PD);box-shadow:0 5px 16px rgba(18,81,163,.45)}
+.btn-copy:active:not(:disabled){transform:scale(.97)}
+.btn-copy:disabled{background:var(--BD2);color:var(--T3);cursor:not-allowed;box-shadow:none}
+.btn-copy.ok{background:#15803d;box-shadow:0 3px 10px rgba(21,128,61,.35)}
+.btn-rst{padding:15px 18px;border:1.5px solid var(--BD);border-radius:14px;background:var(--SURF);cursor:pointer;font-size:18px;color:var(--T2);font-family:inherit;transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.btn-rst:hover{border-color:var(--P);color:var(--P);background:var(--PL)}
+
+/* ── Misc ── */
+.no-data{text-align:center;padding:20px 0;color:var(--T3);font-size:13px}
+
+/* ── Scenario Summary Cards ── */
+.sc-sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sc-sum{background:var(--SURF);border-radius:12px;overflow:hidden;border:1.5px solid var(--BD);transition:box-shadow .2s}
+.sc-sum:hover{box-shadow:var(--SHH)}
+.sc-sum-hd{font-size:10px;font-weight:800;text-align:center;padding:8px 6px;text-transform:uppercase;letter-spacing:.05em}
+.sc-sum-bd{padding:10px 10px 12px;display:flex;flex-direction:column;gap:0}
+.sc-sum-metric{text-align:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--BD)}
+.sc-sum-lbl{display:block;font-size:10px;color:var(--T3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px;font-weight:600}
+.sc-sum-val{display:block;font-size:20px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.sc-sum-badge{text-align:center;font-size:11px;font-weight:700;border-radius:20px;padding:3px 8px;margin-bottom:8px;display:inline-block;width:100%}
+.sc-sum-rows{display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--BD);padding-top:8px;margin-top:2px}
+.sc-sum-row{display:flex;justify-content:space-between;align-items:center}
+.sc-sum-row span{font-size:10px;color:var(--T3);font-weight:500}
+.sc-sum-row strong{font-size:11px;color:var(--T1);font-weight:700}
+.divider{height:1.5px;background:var(--BD);margin:2px 0}
+.rst-btn{background:none;border:1.5px solid #fecaca;border-radius:var(--RS);padding:7px 12px;cursor:pointer;font-size:12px;font-weight:600;color:var(--RD);font-family:inherit;transition:all .15s}
+.rst-btn:hover{background:var(--RBG)}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-brand">
+      <div class="hdr-ico">🚗</div>
+      <div>
+        <div class="hdr-title" id="hdr-title">ໂປຣແກຣມຄຳນວນຄ່າງວດລົດ</div>
+        <div class="hdr-sub" id="hdr-sub">ສຳລັບທີມຂາຍ</div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="tog">
+        <button id="lang-en" onclick="setLang('en')">EN</button>
+        <button id="lang-lo" class="on" onclick="setLang('lo')">ລາວ</button>
+      </div>
+      <div class="tog">
+        <button id="cur-usd" class="on" onclick="setCur('usd')">$</button>
+        <button id="cur-lak" onclick="setCur('lak')">₭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="wrap"></div>
+
+<script>
+const T={
+  en:{carInfo:"Car Information",brand:"Brand",model:"Model",selBrand:"— Select brand —",selModel:"— Select model —",manage:"⚙  Manage car list",close:"✕  Close",addBrand:"Add new brand",addModelFor:"Add model for:",add:"＋ Add",price:"Car price",rateLbl:"Monthly interest (%)",rateHint:"e.g. 1.5% per month",termLbl:"Loan term",mo:"mo",yr:"yr",cmpTitle:"Compare 3 Down Payment Scenarios",scen:"S",dAmt:"Down payment amount",loanAmt:"Loan amount",mPay:"Monthly payment",diffLbl:"Savings vs S1",mInt:"Monthly interest",tInt:"Total interest",tPay:"Total payment",copy:"📋  Copy quote",reset:"↺",copied:"✓  Copied!",noData:"Fill in price & select a loan term",pickBrand:"Select a brand first",hdrTitle:"Car Installment Calculator",hdrSub:"For sales team"},
+  lo:{carInfo:"ຂໍ້ມູນລົດ",brand:"ຍີ່ຫໍ້",model:"ຮຸ່ນ",selBrand:"— ເລືອກຍີ່ຫໍ້ —",selModel:"— ເລືອກຮຸ່ນ —",manage:"⚙  ຈັດການຂໍ້ມູນລົດ",close:"✕  ປິດ",addBrand:"ເພີ່ມຍີ່ຫໍ້ໃໝ່",addModelFor:"ເພີ່ມຮຸ່ນສຳລັບ:",add:"＋ ເພີ່ມ",price:"ລາຄາລົດ",rateLbl:"ດອກເບ້ຍ (%/ດ)",rateHint:"ເຊັ່ນ 1.5% ຕໍ່ດ",termLbl:"ຈຳນວນງວດ",mo:"ດ",yr:"ປີ",cmpTitle:"ປຽບທຽບ 3 ສະຖານະການດາວ",scen:"ສ",dAmt:"ຈຳນວນເງິນດາວ",loanAmt:"ຍອດເງິນກູ້",mPay:"ຄ່າງວດ/ດ",diffLbl:"ຕ່າງຈາກ S1",mInt:"ດອກເບ້ຍຕໍ່ດ",tInt:"ດອກເບ້ຍທັງໝົດ",tPay:"ຍອດລວມ",copy:"📋  ສຳເນົາໃບສະເໜີ",reset:"↺",copied:"✓  ສຳເນົາ!",noData:"ໃສ່ລາຄາ ແລະ ເລືອກຈຳນວນງວດ",pickBrand:"ເລືອກຍີ່ຫໍ້ກ່ອນ",hdrTitle:"ໂປຣແກຣມຄຳນວນຄ່າງວດລົດ",hdrSub:"ສຳລັບທີມຂາຍ"}
+};
+const CARS_DEF={Toyota:["Camry","Corolla","Fortuner","Hilux Revo","Yaris","Vios","C-HR","RAV4","Land Cruiser"],Honda:["Civic","Accord","HR-V","CR-V","City","BR-V"],Isuzu:["D-Max","MU-X"],Mitsubishi:["Triton","Pajero Sport","Xpander","Outlander","Eclipse Cross"],Suzuki:["Swift","Ertiga","Vitara","Jimny"],Hyundai:["Tucson","Santa Fe","Creta","Accent","Ioniq 5"],Kia:["Sportage","Sorento","Seltos","Picanto","EV6"],Mazda:["Mazda 2","Mazda 3","CX-3","CX-5","BT-50"],Ford:["Ranger","Everest"],Nissan:["Navara","Terra","X-Trail","Kicks"]};
+const LS={CARS:"carcalc_cars_v1",LANG:"carcalc_lang",CUR:"carcalc_cur"};
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+let lang=lsGet(LS.LANG,"lo");
+let cur=lsGet(LS.CUR,"usd");
+let cars=lsGet(LS.CARS,JSON.parse(JSON.stringify(CARS_DEF)));
+let showMgr=false;
+let st={brand:"",model:"",price:"30000",rate:"1.5",months:"72",downs:["20","30","40"]};
+const MONTHS=[12,24,36,48,60,72,84];
+const t=k=>T[lang][k]||k;
+const fmtN=n=>Math.round(n).toLocaleString("en-US");
+const fmtC=n=>(cur==="usd"?"$":"₭")+fmtN(n);
+
+function setLang(l){lang=l;lsSet(LS.LANG,l);updateHeader();render();}
+function setCur(c){cur=c;lsSet(LS.CUR,c);updateHeader();render();}
+function updateHeader(){
+  document.getElementById("hdr-title").textContent=T[lang].hdrTitle;
+  document.getElementById("hdr-sub").textContent=T[lang].hdrSub;
+  const cl=document.getElementById("copy-lbl");
+  if(cl)cl.textContent=lang==="lo"?"ສຳເນົາໃບສະເໜີ":"Copy quote";
+  ["en","lo"].forEach(l=>document.getElementById("lang-"+l).className=lang===l?"on":"");
+  ["usd","lak"].forEach(c=>document.getElementById("cur-"+c).className=cur===c?"on":"");
+}
+
+function calcRow(price,dpct,r,n){
+  const down=price*dpct/100,loan=Math.max(0,price-down);
+  // Flat rate: ດອກເບ້ຍຕໍ່ດ = loan × r (ຄົງທີ່ທຸກດ, ຄິດຈາກຍອດກູ້ທັງໝົດ)
+  const mi=loan*r;                  // monthly interest (fixed)
+  const principal=n>0?loan/n:0;    // monthly principal
+  const m=loan>0&&n>0?principal+mi:0; // total monthly payment
+  const ti=mi*n;                    // total interest = mi × months
+  return{down,loan,m,tp:m*n,ti,mi};
+}
+
+function addBrand(){const el=document.getElementById("mg-bi");if(!el)return;const v=el.value.trim();if(v&&!cars[v]){cars[v]=[];lsSet(LS.CARS,cars);el.value="";render();}}
+function delBrand(b){delete cars[b];if(st.brand===b){st.brand="";st.model="";}lsSet(LS.CARS,cars);render();}
+function addModel(){const el=document.getElementById("mg-mi");if(!el||!st.brand)return;const v=el.value.trim();if(v){if(!cars[st.brand])cars[st.brand]=[];if(!cars[st.brand].includes(v)){cars[st.brand].push(v);lsSet(LS.CARS,cars);el.value="";render();}}}
+function delModel(b,i){if(cars[b]){const rm=cars[b][i];cars[b].splice(i,1);if(st.model===rm)st.model="";lsSet(LS.CARS,cars);render();}}
+function resetCars(){if(confirm(lang==="lo"?"ລ້າງຂໍ້ມູນລົດທັງໝົດ?":"Reset all car data to default?")){cars=JSON.parse(JSON.stringify(CARS_DEF));st.brand="";st.model="";lsSet(LS.CARS,cars);render();}}
+
+function copyQuote(price,r,n,rows){
+  const car=[st.brand,st.model].filter(Boolean).join(" ");
+  const sep="─".repeat(22);
+  const lines=[
+    lang==="lo"?"🚗 ໃບສະເໜີ / ຄ່າງວດລົດ":"🚗 Car Installment Quote",sep,
+    car?(lang==="lo"?"ຂໍ້ມູນລົດ":"Car")+": "+car:null,
+    t("price")+": "+fmtC(price),t("rateLbl")+": "+st.rate+"%",t("termLbl")+": "+n+" "+t("mo"),sep,
+    ...rows.map((row,i)=>[
+      t("scen")+(i+1)+" ("+(lang==="lo"?"ດາວ":"Down")+" "+st.downs[i]+"%)",
+      "  "+t("dAmt")+": "+fmtC(row.down),
+      "  "+t("loanAmt")+": "+fmtC(row.loan),
+      "  "+t("mPay")+": "+fmtC(row.m),
+      "  "+t("mInt")+": "+fmtC(row.mi),
+      "  "+t("tInt")+": "+fmtC(row.ti),
+      "  "+t("tPay")+": "+fmtC(row.tp),
+    ].join("\n"))
+  ].filter(Boolean).join("\n");
+  function showOk(){
+    const bc=document.getElementById("btn-copy");
+    const lbl=document.getElementById("copy-lbl");
+    if(bc)bc.className="btn-copy ok";
+    if(lbl)lbl.textContent=lang==="lo"?"✓  ສຳເນົາ!":"✓  Copied!";
+    setTimeout(()=>{if(bc)bc.className="btn-copy";if(lbl)lbl.textContent=lang==="lo"?"ສຳເນົາໃບສະເໜີ":"Copy quote";},2500);
+  }
+  if(navigator.clipboard){navigator.clipboard.writeText(lines).then(showOk).catch(()=>fbCopy(lines,showOk));}
+  else{fbCopy(lines,showOk);}
+}
+function fbCopy(text,cb){const ta=document.createElement("textarea");ta.value=text;ta.style.cssText="position:fixed;opacity:0";document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand("copy");cb();}catch(e){}document.body.removeChild(ta);}
+
+function mgrHTML(){
+  return`<div class="mgr">
+    <div>
+      <label>${t("addBrand")}</label>
+      <div class="mgr-row">
+        <input id="mg-bi" placeholder="${lang==="lo"?"ເຊັ່ນ BYD, MG, GWM":"e.g. BYD, MG, GWM"}">
+        <button class="add-btn" id="mg-ab">${t("add")}</button>
+      </div>
+      <div class="tags">${Object.keys(cars).map(b=>`<span class="tag">${b}<button class="tag-x" data-db="${b}">×</button></span>`).join("")}</div>
+    </div>
+    <div class="divider"></div>
+    <div>
+      <label>${t("addModelFor")} <strong style="color:var(--P)">${st.brand||"—"}</strong></label>
+      <div class="mgr-row">
+        <input id="mg-mi" placeholder="${st.brand?(lang==="lo"?"ເຊັ່ນ Veloz":"e.g. Veloz"):t("pickBrand")}"${!st.brand?" disabled":""}>
+        <button class="add-btn" id="mg-am"${!st.brand?" disabled":""} style="opacity:${st.brand?1:.3}">${t("add")}</button>
+      </div>
+      ${st.brand?`<div class="tags">${(cars[st.brand]||[]).map((m,i)=>`<span class="tag">${m}<button class="tag-x" data-dmb="${st.brand}" data-dmi="${i}">×</button></span>`).join("")}</div>`:""}
+    </div>
+    <div class="divider"></div>
+    <button class="rst-btn" id="mg-rst">${lang==="lo"?"↺ ຄືນຄ່າເລີ່ມຕົ້ນ":"↺ Reset to default car list"}</button>
+  </div>`;
+}
+
+function scenCards(rows){
+  const COLORS=["#1251a3","#0d9488","#7c3aed"];
+  const BGS=["#e8f0fc","#e6faf8","#ede9fe"];
+  const TXT=["#1251a3","#0d9488","#7c3aed"];
+  return`<div class="sc-sum-grid">${rows.map((row,i)=>{
+    const diff=i===0?null:rows[0].m-row.m;
+    const hasSave=diff!==null&&diff>0.01;
+    const badge=i===0
+      ?`<div class="sc-sum-badge" style="background:#f1f5f9;color:#64748b">${lang==="lo"?"ອ້າງອີງ":"Reference"}</div>`
+      :hasSave
+        ?`<div class="sc-sum-badge" style="background:#f0fdf4;color:#15803d">▼ ${fmtC(diff)} ${lang==="lo"?"ຕ່ຳກວ່າ ສ1":"vs S1"}</div>`
+        :`<div class="sc-sum-badge" style="background:#fef2f2;color:#dc2626">▲ ${fmtC(Math.abs(diff))} ${lang==="lo"?"ສູງກວ່າ ສ1":"vs S1"}</div>`;
+    return`<div class="sc-sum" style="border-top:3px solid ${COLORS[i]}">
+      <div class="sc-sum-hd" style="background:${BGS[i]};color:${TXT[i]}">${t("scen")}${i+1} · ${parseFloat(st.downs[i])||0}%</div>
+      <div class="sc-sum-bd">
+        <div class="sc-sum-metric">
+          <span class="sc-sum-lbl">${t("mPay")}</span>
+          <span class="sc-sum-val" style="color:${COLORS[i]}">${fmtC(row.m)}</span>
+        </div>
+        ${badge}
+        <div class="sc-sum-rows">
+          <div class="sc-sum-row"><span>${t("dAmt")}</span><strong>${fmtC(row.down)}</strong></div>
+          <div class="sc-sum-row"><span>${t("loanAmt")}</span><strong>${fmtC(row.loan)}</strong></div>
+          <div class="sc-sum-row"><span>${t("mInt")}</span><strong>${fmtC(row.mi)}</strong></div>
+          <div class="sc-sum-row"><span>${t("tInt")}</span><strong>${fmtC(row.ti)}</strong></div>
+          <div class="sc-sum-row"><span>${t("tPay")}</span><strong>${fmtC(row.tp)}</strong></div>
+        </div>
+      </div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function tblHTML(rows){
+  function dc(row,i){
+    if(i===0)return`<td class="sv-nil">—</td>`;
+    const d=rows[0].m-row.m;
+    if(d>0.01)return`<td class="sv-pos">▼ ${fmtC(d)}</td>`;
+    if(d<-0.01)return`<td class="sv-neg">▲ ${fmtC(Math.abs(d))}</td>`;
+    return`<td class="sv-nil">—</td>`;
+  }
+  return`${scenCards(rows)}<p style="font-size:10px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">${lang==="lo"?"ລາຍລະອຽດ":"Detail breakdown"}</p><div class="tbl-wrap"><table>
+    <thead><tr><th></th>${st.downs.map((d,i)=>`<th>${t("scen")}${i+1}<br><span style="font-size:11px;font-weight:400">${parseFloat(d)||0}%</span></th>`).join("")}</tr></thead>
+    <tbody>
+      <tr><td>${t("dAmt")}</td>${rows.map(x=>`<td>${fmtC(x.down)}</td>`).join("")}</tr>
+      <tr><td>${t("loanAmt")}</td>${rows.map(x=>`<td>${fmtC(x.loan)}</td>`).join("")}</tr>
+      <tr class="hl"><td>${t("mPay")}</td>${rows.map(x=>`<td>${fmtC(x.m)}</td>`).join("")}</tr>
+      <tr><td>${t("diffLbl")}</td>${rows.map((x,i)=>dc(x,i)).join("")}</tr>
+      <tr><td>${t("mInt")}</td>${rows.map(x=>`<td>${fmtC(x.mi)}</td>`).join("")}</tr>
+      <tr><td>${t("tInt")}</td>${rows.map(x=>`<td>${fmtC(x.ti)}</td>`).join("")}</tr>
+      <tr><td>${t("tPay")}</td>${rows.map(x=>`<td>${fmtC(x.tp)}</td>`).join("")}</tr>
+    </tbody>
+  </table></div>`;
+}
+
+function render(){
+  const focId=document.activeElement?.id;
+  const price=parseFloat(st.price)||0,r=(parseFloat(st.rate)||0)/100,n=parseInt(st.months)||0;
+  const isValid=price>0&&n>0,mdls=cars[st.brand]||[];
+  const rows=isValid?st.downs.map(d=>calcRow(price,parseFloat(d)||0,r,n)):null;
+  let H="";
+
+  H+=`<div class="card">
+    <div class="card-hd"><div class="card-hd-ico blue">🚗</div><span class="card-hd-txt">${t("carInfo")}</span></div>
+    <div class="card-bd">
+      <div class="row2">
+        <div><label>${t("brand")}</label>
+          <select id="sel-brand">
+            <option value="">${t("selBrand")}</option>
+            ${Object.keys(cars).map(b=>`<option value="${b}"${st.brand===b?" selected":""}>${b}</option>`).join("")}
+          </select>
+        </div>
+        <div><label>${t("model")}</label>
+          <select id="sel-model"${!st.brand?" disabled":""}>
+            <option value="">${t("selModel")}</option>
+            ${mdls.map(m=>`<option value="${m}"${st.model===m?" selected":""}>${m}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div><button class="mgr-toggle" id="btn-mgr">${showMgr?t("close"):t("manage")}</button></div>
+    </div>
+    ${showMgr?mgrHTML():""}
+  </div>`;
+
+  H+=`<div class="card">
+    <div class="card-hd"><div class="card-hd-ico blue">💰</div><span class="card-hd-txt">${t("termLbl")}</span></div>
+    <div class="card-bd">
+      <div class="row2">
+        <div><label>${t("price")} (${cur==="usd"?"USD $":"LAK ₭"})</label>
+          <input id="f-price" type="number" min="0" value="${st.price}" placeholder="${cur==="usd"?"25,000":"500,000,000"}">
+        </div>
+        <div><label>${t("rateLbl")}</label>
+          <input id="f-rate" type="number" min="0" step="0.1" value="${st.rate}" placeholder="1.5">
+          <div class="hint">${t("rateHint")}</div>
+        </div>
+      </div>
+      <div>
+        <label>${t("termLbl")}</label>
+        <div class="mo-grid">
+          ${MONTHS.map(m=>`<button class="mo${st.months===String(m)?" on":""}" data-m="${m}">${m}<span>${t("mo")}</span></button>`).join("")}
+        </div>
+        <div class="hint" style="margin-top:6px">${(n/12).toFixed(1)} ${t("yr")} = ${n} ${t("mo")}</div>
+      </div>
+    </div>
+  </div>`;
+
+  H+=`<div class="card">
+    <div class="card-hd"><div class="card-hd-ico blue">📊</div><span class="card-hd-txt">${t("cmpTitle")}</span></div>
+    <div class="card-bd">
+      <div class="sc-grid">
+        ${st.downs.map((d,i)=>`<div class="sc-card">
+          <div class="sc-lbl">${t("scen")}${i+1}</div>
+          <div class="sc-row">
+            <input id="dn-${i}" type="number" min="0" max="100" step="1" value="${d}">
+            <span class="sc-pct">%</span>
+          </div>
+        </div>`).join("")}
+      </div>
+      ${isValid?tblHTML(rows):`<div class="no-data">${t("noData")}</div>`}
+    </div>
+  </div>`;
+
+  // Inline action bar — not fixed, scrolls with page
+  H+=`<div class="act-bar">
+    <button class="btn-copy" id="btn-copy" ${!isValid?"disabled":""}>
+      📋 <span id="copy-lbl">${lang==="lo"?"ສຳເນົາໃບສະເໜີ":"Copy quote"}</span>
+    </button>
+    <button class="btn-rst" id="btn-rst" title="Reset">↺</button>
+  </div>
+  <div style="height:16px"></div>`;
+
+  document.getElementById("wrap").innerHTML=H;
+  updateHeader();
+
+  const bc=document.getElementById("btn-copy");
+  bc.onclick=()=>{if(isValid)copyQuote(price,r,n,rows);};
+  document.getElementById("btn-rst").onclick=()=>{st={brand:"",model:"",price:"30000",rate:"1.5",months:"72",downs:["20","30","40"]};showMgr=false;render();};
+
+  const $=id=>document.getElementById(id);
+  const sb=$("sel-brand");if(sb)sb.onchange=e=>{st.brand=e.target.value;st.model="";render();};
+  const sm=$("sel-model");if(sm)sm.onchange=e=>{st.model=e.target.value;render();};
+  const fp=$("f-price");if(fp){fp.oninput=e=>st.price=e.target.value;fp.onchange=()=>render();}
+  const fr=$("f-rate");if(fr){fr.oninput=e=>st.rate=e.target.value;fr.onchange=()=>render();}
+  document.querySelectorAll(".mo").forEach(b=>b.onclick=()=>{st.months=b.dataset.m;render();});
+  [0,1,2].forEach(i=>{const d=$("dn-"+i);if(d){d.oninput=e=>st.downs[i]=e.target.value;d.onchange=()=>render();}});
+
+  const bm=$("btn-mgr");if(bm)bm.onclick=()=>{showMgr=!showMgr;render();};
+  if(showMgr){
+    const mab=$("mg-ab"),mbi=$("mg-bi");
+    if(mab)mab.onclick=addBrand;
+    if(mbi)mbi.onkeydown=e=>{if(e.key==="Enter")addBrand();};
+    const mam=$("mg-am"),mmi=$("mg-mi");
+    if(mam)mam.onclick=addModel;
+    if(mmi)mmi.onkeydown=e=>{if(e.key==="Enter")addModel();};
+    const mgr=$("mg-rst");if(mgr)mgr.onclick=resetCars;
+    document.querySelectorAll("[data-db]").forEach(b=>b.onclick=()=>delBrand(b.dataset.db));
+    document.querySelectorAll("[data-dmb]").forEach(b=>b.onclick=()=>delModel(b.dataset.dmb,+b.dataset.dmi));
+  }
+  if(focId){const el=$(focId);if(el){el.focus();try{const l=el.value?.length||0;el.setSelectionRange(l,l);}catch(e){}}}
+}
+
+updateHeader();render();
+</script>
+</body>
+</html>
